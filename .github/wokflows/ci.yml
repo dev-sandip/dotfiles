@@ -1,0 +1,38 @@
+name: Dotfiles CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate:
+    name: Lint & Chezmoi Dry-Run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tools (chezmoi, stylua, shellcheck, fish)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck fish
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin
+          curl -sSL https://github.com -o stylua.zip
+          sudo unzip -o stylua.zip -d /usr/local/bin && sudo chmod +x /usr/local/bin/stylua
+
+      - name: Test chezmoi apply (dry-run)
+        run: |
+          chezmoi init --source="$PWD" --apply --dry-run --verbose
+
+      - name: Check Neovim Lua formatting & syntax
+        run: |
+          stylua --check dot_config/nvim/
+
+      - name: Check Fish scripts syntax
+        run: |
+          find dot_config/private_fish -name "*.fish" -exec fish -n {} +
+
+      - name: Lint Bash config
+        run: |
+          shellcheck -s bash dot_bashrc
