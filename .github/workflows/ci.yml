@@ -13,13 +13,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install tools (chezmoi, stylua, shellcheck, fish)
+      - name: Install shellcheck, fish, and chezmoi
         run: |
           sudo apt-get update
           sudo apt-get install -y shellcheck fish
           sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin
-          curl -sSL https://github.com -o stylua.zip
-          sudo unzip -o stylua.zip -d /usr/local/bin && sudo chmod +x /usr/local/bin/stylua
+
+      - name: Install StyLua
+        run: |
+          curl -fSL https://github.com -o stylua.zip
+          sudo unzip -o stylua.zip -d /usr/local/bin
+          sudo chmod +x /usr/local/bin/stylua
+          rm stylua.zip
 
       - name: Test chezmoi apply (dry-run)
         run: |
